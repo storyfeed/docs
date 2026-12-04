@@ -340,6 +340,14 @@ export default defineConfig({
         ],
       },
       {
+        // Promises about the project itself, not how to use it.
+        text: 'Project',
+        items: [
+          { text: 'Versioning and Support', link: '/project/versioning-and-support' },
+          { text: 'The MIT Pledge', link: '/project/mit-pledge' },
+        ],
+      },
+      {
         text: 'Package Authors',
         items: [
           { text: 'Package Integration', link: '/packages/package-integration' },
