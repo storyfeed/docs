@@ -351,6 +351,7 @@ If `feedMedia()` throws, Storyfeed reports the exception and returns
   "glyph": "circle-check",
   // the app's own word for what the glyph means
   "glyph_intent": null,
+  "rail": null,
   "actor": { /* entity */ },
   "object": { /* entity */ },
   "target": { /* entity or null */ },
@@ -386,6 +387,7 @@ If `feedMedia()` throws, Storyfeed reports the exception and returns
 | `bindings` | map or null | literal text for named headline tokens, `{name: text}`, set with [`bind()`](/basics/recording-activities#binding-literal-values); `null` when the activity binds nothing. See [Bound Values](#bound-values) |
 | `glyph` | string or null | the icon token; see [Icons](#glyphs) |
 | `glyph_intent` | string or null | the icon's meaning; see [Icons](#glyphs) |
+| `rail` | `"actor"`, `"activity"` or null | which fact the row leads with on the rail, from the verb's `rail()`; null keeps the feed's rail. Added in core 0.31 |
 | `actor`, `object`, `target`, `context`, `origin`, `result`, `instrument`, `location`, `generator` | entity or null | the [entity](#entities) in each role |
 | `featured` | string or null | the role whose entity the row shows: `"object"` unless the activity [features another role](/basics/recording-activities#featuring-another-role); `null` for none |
 | `data` | map or null | what the recording call passed to `data()` |
@@ -420,6 +422,7 @@ been deleted. Your renderer may display the original or missing headline.
   "bindings": null,
   "glyph": "shopping-bag",
   "glyph_intent": null,
+  "rail": null,
   "actor": null,
   "object": null,
   "target": { /* the shared target entity */ },
@@ -475,7 +478,7 @@ been deleted. Your renderer may display the original or missing headline.
 | `published_at` | string or null | the first member's time, normally the newest; `null` on a dateless composite |
 | `headline_template`, `headline` | string or null | the group headline; both `null` when no sentence is true of the whole group |
 | `bindings` | map or null | the [bound values](#bound-values) every member holds with the same text; `null` when none are shared |
-| `glyph`, `glyph_intent` | string or null | resolved from the first member, as on an activity node |
+| `glyph`, `glyph_intent`, `rail` | string or null | resolved from the first member, as on an activity node |
 | `actor`, `object`, `target`, `context`, `origin`, `result`, `instrument`, `location`, `generator` | entity or null | the role's one entity, when every member shares it; see below |
 | `featured` | string or null | the role every member features, when that role holds one entity across the group; otherwise `null` |
 | `sample` | map of lists | distinct entities per role, limited by `grouping.sample_limits` (default three) and the loaded members; live ones before tombstoned ones |
