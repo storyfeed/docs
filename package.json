@@ -34,7 +34,7 @@
     "vitepress": "^2.0.0-alpha.19"
   },
   "dependencies": {
-    "lucide-vue-next": "^1.0.0",
+    "@lucide/vue": "^1.91.0",
     "markdown-it": "^15.0.3",
     "micromark": "^4.0.3",
     "micromark-extension-gfm-autolink-literal": "^2.1.0",

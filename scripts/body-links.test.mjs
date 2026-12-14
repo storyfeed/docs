@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { test, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'vite'
-import { uiResolve } from './ui-kit.mjs'
+import { uiResolve, uiFsAllow } from './ui-kit.mjs'
 import vue from '@vitejs/plugin-vue'
 import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
@@ -11,7 +11,7 @@ import { renderToString } from 'vue/server-renderer'
 const server = await createServer({
   configFile: false, resolve: uiResolve,
   plugins: [vue()],
-  server: { middlewareMode: true, watch: null },
+  server: { middlewareMode: true, watch: null, fs: { allow: uiFsAllow } },
   appType: 'custom',
   optimizeDeps: { noDiscovery: true, include: [] },
 })
