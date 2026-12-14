@@ -1,11 +1,11 @@
 import { test, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'vite'
-import { uiResolve } from './ui-kit.mjs'
+import { uiResolve, uiFsAllow } from './ui-kit.mjs'
 import vue from '@vitejs/plugin-vue'
 import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
-const server = await createServer({ configFile: false, resolve: uiResolve, plugins: [vue()], server: { middlewareMode: true, watch: null, hmr: false }, appType: 'custom', optimizeDeps: { noDiscovery: true, include: [] } })
+const server = await createServer({ configFile: false, resolve: uiResolve, plugins: [vue()], server: { middlewareMode: true, watch: null, fs: { allow: uiFsAllow }, hmr: false }, appType: 'custom', optimizeDeps: { noDiscovery: true, include: [] } })
 after(() => server.close())
 const base = '@storyfeed/ui'
 const { formatTimestamp } = await server.ssrLoadModule(`${base}/timestamp.ts`)

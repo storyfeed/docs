@@ -5,7 +5,7 @@ Copy it into your app and pass a feed page to `FeedStream`.
 
 ```bash
 php artisan storyfeed:ui vue
-npm install lucide-vue-next micromark \
+npm install @lucide/vue micromark \
     micromark-extension-gfm-autolink-literal \
     micromark-extension-gfm-strikethrough \
     micromark-extension-gfm-table \
