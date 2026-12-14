@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the Composing Feed Entries cookbook page: an 11-step procedure for adding a new kind of entry, four common mistakes with before-and-after code, and the rules for headlines, labels, roles, actors, payments, bodies, groups and audience feeds. Composing a Coherent Activity points to it (storyfeed/storyfeed#310).
+
 - Document `children($limit)`, a presentation cap on every group's `children` list that leaves `count`, the headline and samples unchanged and sets `children_truncated` when it drops members (storyfeed/storyfeed#252).
 - Document the page entity map: the paginator's top-level `entities` map, the entity `entity_ref` field (null off a page), the `storyfeed.payload.inline_entities` opt-out with `{type, id, entity_ref}` stubs at every depth, the always-empty `media` map in that mode, and resolving entities before media (storyfeed/storyfeed#249).
 - Document `samples($limit)`, which caps every group's sample lists without changing the node's shape (storyfeed/storyfeed#248).
