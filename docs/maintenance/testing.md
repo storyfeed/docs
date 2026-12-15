@@ -241,15 +241,18 @@ See [Surface](/reference/doctor-checks#feedable-models).
 
 ## Testing Feed Audiences
 
-`FeedAudience` asserts which verbs a [named feed](/retrieving/named-feeds) shows:
+`FeedAudience` asserts which verbs a [named feed](/retrieving/named-feeds) shows,
+and which types it hides:
 
 ```php memo="tests/Feature/FeedAudienceTest.php"
+use App\Models\Note;
 use Storyfeed\Testing\FeedAudience;
 
 it('shows the kitchen only order verbs', function () {
     FeedAudience::assertAllows('kitchen', ['place', 'confirm']);
     FeedAudience::assertRefuses('kitchen', 'reprice');
     FeedAudience::assertAllowsOnly('kitchen', ['place', 'confirm', 'ready']);
+    FeedAudience::assertHides('kitchen', Note::class);
 });
 ```
 
@@ -258,12 +261,15 @@ it('shows the kitchen only order verbs', function () {
 | `assertAllows($feed, $verbs)` | the feed shows every one of the verbs |
 | `assertRefuses($feed, $verbs)` | the feed shows none of the verbs |
 | `assertAllowsOnly($feed, $verbs)` | the feed shows every one of the verbs and no other verb the application declares with `Storyfeed::verbs()` or has recorded |
+| `assertHides($feed, $types)` | the feed calls [`hide()`](/retrieving/named-feeds#hiding-private-records) for every one of the types |
 
 Each method accepts one verb, an array of verbs, or verb enums. The assertions
 read the feed's `only()` and `except()` declarations, so they work with or
 without `Storyfeed::fake()`. A verb removed inside a `query()` callback is not
 visible to them; assert that over the feed's payload. `assertAllowsOnly()`
-fails when no verbs are declared or recorded.
+fails when no verbs are declared or recorded. `assertHides()` reads the `hide()`
+declarations, not the scope, so also assert over the payload that an internal
+record is missing.
 
 ## Testing a Composed Feed
 

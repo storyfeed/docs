@@ -27,7 +27,7 @@ Follow these steps, in order, for every new verb:
 | 7. Show every fact | Every key in `data()` and every binding appears in the headline or a body, or is removed. | [Bodies](#bodies) |
 | 8. Set the presentation | `icon()`, `intent()` and `rail()` on every verb. | [Intents and Rails](#intents-and-rails) |
 | 9. Declare grouping | A `noun()` for every object type; `objects()` for one action on many records; a group headline per axis for repeated actions. | [Groups](#groups) |
-| 10. Classify the audience | Name the verb in the `only()` or `except()` list, and the type in the `objectType()` list, of every restricted feed. Filter records marked private with `query()`. | [Audiences](#audiences) |
+| 10. Classify the audience | Name the verb in the `only()` or `except()` list, and the type in the `objectType()` list, of every restricted feed. Leave out records marked private with `hide()`. | [Audiences](#audiences) |
 | 11. Verify | Read each case back, compare `$item->headline()->toString()` and the featured bodies with step 1 word for word, and run `php artisan storyfeed:doctor`. | |
 
 <a id="four-common-mistakes"></a>
@@ -449,7 +449,7 @@ Read a feed class with `make()`: `MemberFeed::make($member)->cursorPaginate(20)`
 
 A note that can be marked internal is one model with a flag, recorded as one
 fact: `create` on the note. Each audience's feed leaves out the notes it may not
-read, using the model's own scope:
+read with `hide()`, using the model's own scope:
 
 ```php memo="app/Providers/AppServiceProvider.php" at="boot()"
 use App\Models\Estimate;
@@ -457,26 +457,22 @@ use App\Models\Invoice;
 use App\Models\Note;
 use Storyfeed\Facades\Storyfeed;
 use Storyfeed\FeedBuilder;
-use Storyfeed\Models\Builders\ActivityBuilder;
 
 Storyfeed::feeds([
     'customer' => fn (FeedBuilder $feed) => $feed
         ->only(['create', 'deliver', 'accept', 'pay'])
         ->objectType([Note::class, Estimate::class, Invoice::class])
-        ->query(fn (ActivityBuilder $query) => $query
-            // whereNot(whereHasMorph()): whereDoesntHaveMorph() would also drop every row that isn't a note.
-            ->whereNot(fn ($q) => $q->whereHasMorph('object', [Note::class], fn ($note) => $note->internal()))
-            ->whereNot(fn ($q) => $q->whereHasMorph('target', [Note::class], fn ($note) => $note->internal()))),
+        ->hide(Note::class, fn ($note) => $note->internal()),
 ]);
 ```
 
 | Rule | Why |
 |---|---|
-| The flag lives on the model, never in the activity's `data()`. | The feed reads it when it is read, so a note marked internal later leaves the customer feed too. |
-| Filter every role the record can fill. | A reply to an internal note carries that note as its `target`. |
-| Test the payload: publish a shared and an internal note, and assert only the first is in the customer feed. | `storyfeed:doctor` and `FeedAudience` cannot read a `query()` callback. |
+| The flag lives on the model, never in the activity's `data()`. | `hide()` reads it when the feed is read, so a note marked internal later leaves the customer feed too. |
+| Hide the type with `hide()`, never with a hand-written `query()` filter. | `hide()` covers every role, so a reply to an internal note is hidden too. It works on every database, and the group counts shrink to match. |
+| Pin it with `FeedAudience::assertHides('customer', Note::class)`, and test the payload: publish a shared and an internal note, and assert only the first is in the customer feed. | The assertion proves the feed declares `hide()`. The payload test proves the scope matches the right notes. |
 
-Once a filtered note is deleted, its rows point at a
-[tombstone](/maintenance/deleted-models) and the scope no longer matches them,
-so the feed shows the row without the note's label or text.
+Once a note is deleted, its scope can no longer be checked, so `hide()` leaves
+out every row that names its [tombstone](/maintenance/deleted-models), whether
+the note was internal or not.
 
