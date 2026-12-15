@@ -630,8 +630,8 @@ for (const verb of ['deliver', 'bounce', 'complain', 'fail']) {
 // transactions, not additional on-screen events or quoted dialogue. The existing
 // j84 order is itself an illustrative transaction (troop/S3E4).
 const demo = { uncertain: 'Illustrative shop-app transaction, not an on-screen event' }
-ROWS.push(row('filter-note', '1985-07-04 16:45', 'note', scooper, worldNotes.forLife, v.scoops, 'splice', demo))
-VERBS.note = { glyph: 'sticky-note', headline: ':actor noted :object at :target' }
+ROWS.push(row('filter-note', '1985-07-04 16:45', 'create', scooper, worldNotes.forLife, v.scoops, 'splice',
+  { ...demo, headline: ':actor added a note at :target' }))
 ROWS.push(
   // splice: one customer's three separate order requests, near the existing j84.
   row('a-order-2', '1985-07-02 12:01', 'place', scout, order(1040), v.scoops, 'splice', demo),
