@@ -611,3 +611,25 @@ test('an activity exactly at the quiet-gap boundary starts a new burst', () => {
   const rows = ['12:00', '12:15'].map(time => act('go', who('a'), null, fair, `2026-09-25T${time}`))
   assert.deepEqual(axes(liveOf(rows, WORDS)), ['activity', 'activity'])
 })
+
+// A verb is one word: the action alone, with no object in it (`log`, not
+// `log_mail`). The world and the pages are what readers copy, so neither may
+// teach a multi-word verb.
+test('every verb in every pack is one word', () => {
+  for (const [name, pack] of Object.entries(PACKS)) {
+    const verbs = new Set([...pack.rows.map(row => row.verb), ...Object.keys(pack.verbs), ...Object.keys(BASE_VERBS)])
+    assert.deepEqual([...verbs].filter(verb => !/^[a-z]+$/.test(verb)), [], name)
+  }
+})
+
+test('no page passes a multi-word verb to a verb API', () => {
+  const pages = resolve(dirname(fileURLToPath(import.meta.url)), '../docs')
+  const markdown = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
+    entry.name.startsWith('.') || entry.name === 'public' ? []
+      : entry.isDirectory() ? markdown(resolve(dir, entry.name))
+        : entry.name.endsWith('.md') ? [resolve(dir, entry.name)] : [])
+  const call = /(?:->action|->verb|::verb|::activity|->only|->except)\(\s*\[?\s*(?:'[a-z]+',\s*)*'([a-z]+[_.-][a-z_.-]+)'|\bverb:\s*'([a-z]+[_.-][a-z_.-]+)'/g
+  const found = markdown(pages).flatMap(file => [...readFileSync(file, 'utf8').matchAll(call)]
+    .map(match => `${relative(pages, file)}: ${match[1] ?? match[2]}`))
+  assert.deepEqual(found, [])
+})

@@ -94,7 +94,7 @@ namespace App\Stories;
 
 class TicketStory
 {
-    public function reopen(): string
+    public function reopened(): string
     {
         return ':actor reopened :object';
     }
@@ -106,10 +106,10 @@ use App\Models\Ticket;
 use App\Stories\TicketStory;
 use Storyfeed\Facades\Story;
 
-Story::for(Ticket::class)->verb('re-open', [TicketStory::class, 'reopen']);
+Story::for(Ticket::class)->verb('reopen', [TicketStory::class, 'reopened']);
 ```
 
-The binding keeps `re-open` as the stored verb. To apply a method to every
+The binding keeps `reopen` as the stored verb. To apply a method to every
 object type, use `Story::verb('place', [OrderStory::class, 'place'])`.
 Publish with [the activity builder](/basics/recording-activities); the class defines what
 those activities say.
@@ -204,8 +204,10 @@ The method name becomes the stored verb in snake_case:
 |---|---|
 | `pay()` | `pay` |
 | `store()` | `store` |
-| `confirmPayment()` | `confirm_payment` |
-| `markAsPaid()` | `mark_as_paid` |
+| `reopen()` | `reopen` |
+
+A verb is one word, so name each verb method with one word: `confirmPayment()`
+would store `confirm_payment`. See [Choosing a Verb](/cookbook/choosing-a-verb).
 
 PHP reserved words such as `default`, `print`, `match`, and `list` are valid method names.
 
