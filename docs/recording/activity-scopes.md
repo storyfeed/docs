@@ -11,7 +11,7 @@ import { activity, scene, role } from '../.vitepress/theme/world'
 const scoped = { ...activity({ ...scene.order, target: null, context: role.shop,
   headline_template: ':actor placed :object in :context' }), data: null, glyph_intent: null }
 const paid = activity({ ...scene.deeper.latestPerObject.timeline.find(row => row.verb === 'pay'),
-  verb: 'confirm_payment', headline_template: ':actor confirmed payment for :object', data: null })
+  headline_template: ':actor confirmed payment for :object', data: null })
 </script>
 
 <a id="setting-context-on-an-activity"></a>
@@ -234,11 +234,11 @@ explicit actor use `System`.
 A [Story class](/basics/story-classes) verb method can choose the actor from
 the request:
 
-```php memo="app/Stories/OrderStory.php" at="confirmPayment()"
+```php memo="app/Stories/OrderStory.php" at="pay()"
 use Illuminate\Http\Request;
 use Storyfeed\Stories\Verb;
 
-public function confirmPayment(Verb $verb, Request $request): Verb
+public function pay(Verb $verb, Request $request): Verb
 {
     return $verb
         ->headline(':actor confirmed payment for :object')
@@ -248,19 +248,19 @@ public function confirmPayment(Verb $verb, Request $request): Verb
 ```
 
 The same webhook can choose between two [declared parties](/recording/parties-and-anonymous-actors#declaring-parties).
-Its controller publishes `confirm_payment` without naming an actor:
+Its controller publishes `pay` without naming an actor:
 
 ::: code-group
 ```php [Fluent Syntax] memo="app/Http/Controllers/PaymentWebhookController.php" at="__invoke(), after loading $order"
 use Storyfeed\Facades\Storyfeed;
 
-Storyfeed::activity('confirm_payment', $order)->publish();
+Storyfeed::activity('pay', $order)->publish();
 ```
 
 ```php [Named Arguments] memo="app/Http/Controllers/PaymentWebhookController.php" at="__invoke(), after loading $order"
 use Storyfeed\Facades\Storyfeed;
 
-Storyfeed::record(verb: 'confirm_payment', object: $order);
+Storyfeed::record(verb: 'pay', object: $order);
 ```
 :::
 

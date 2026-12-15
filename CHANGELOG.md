@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Every verb the docs teach is one word. The world's check-ins are `arrive`, with payloads regenerated through core. Activity Scopes records `pay` from a `pay()` method in place of `confirm_payment`. Story Classes binds `reopen` in place of `re-open`, and says to name verb methods with one word. A world test now fails on any multi-word verb in a pack or passed to a verb API on a page (storyfeed/storyfeed#312).
+
 - Retrieving Feeds and Named Feeds use one-word verbs: the sample note is `create`, `except()` drops it by that verb, the `query()` example leaves out activities on notes by their type, and the narrowed kitchen feed asks for `reprice` instead of `note`. The world's payloads are regenerated through core (storyfeed/storyfeed#312).
 
 - Activity Content records its order note with `create`, like every new record, and declares the note's headline for its type with `Story::for(Note::class)->verb('create')`, in place of the `post` verb. The world's payloads are regenerated through core (storyfeed/storyfeed#312).
