@@ -19,15 +19,15 @@ Follow these steps, in order, for every new verb:
 | Step | Do this | Rules |
 |---|---|---|
 | 1. Write the sentences | For each way the event happens (a person does it, the app does it, nobody known does it), write the headline and the body's facts exactly as a reader sees them. | [Headlines](#headlines) |
-| 2. Name the verb | The app's real event, in base form. Two sentences are two verbs (`pay`, `pay_part`). A verb a restricted feed lists is used on one object type only. | [Choosing a Verb](/cookbook/choosing-a-verb) |
+| 2. Name the verb | One word, the app's real action, in base form, with no object in it: `log`, not `log_mail`. A new record is `create`, whatever it is. | [Verbs](#verbs) |
 | 3. Pick the actor | The person who acted; the app's own party when the app acted; `anonymously()` when nobody is known. Pass `by()` explicitly in webhooks, jobs, commands and devices. | [Actors](#actors) |
 | 4. Pick the other roles | By the sentence's preposition. | [Roles by preposition](#choosing-roles-by-preposition) |
 | 5. Check every label | Each participant's `toFeed()` label is the record's name, with its type word and number, and nothing else. | [Labels](#labels) |
 | 6. Write the headline | One clause, in `routes/feed.php`. Values that aren't participants enter with `bind()`. | [Headlines](#headlines) |
 | 7. Show every fact | Every key in `data()` and every binding appears in the headline or a body, or is removed. | [Bodies](#bodies) |
 | 8. Set the presentation | `icon()`, `intent()` and `rail()` on every verb. | [Intents and Rails](#intents-and-rails) |
-| 9. Declare grouping | A `noun()` for every object type; `objects()` and `composite()` for one action on many records; a group headline per axis for repeated actions. | [Groups](#groups) |
-| 10. Classify the audience | Name the verb in the `only()` or `except()` list of every restricted feed. | [Audiences](#audiences) |
+| 9. Declare grouping | A `noun()` for every object type; `objects()` for one action on many records; a group headline per axis for repeated actions. | [Groups](#groups) |
+| 10. Classify the audience | Name the verb in the `only()` or `except()` list, and the type in the `objectType()` list, of every restricted feed. Filter records marked private with `query()`. | [Audiences](#audiences) |
 | 11. Verify | Read each case back, compare `$item->headline()->toString()` and the featured bodies with step 1 word for word, and run `php artisan storyfeed:doctor`. | |
 
 <a id="four-common-mistakes"></a>
@@ -57,6 +57,7 @@ use Storyfeed\FeedEntity;
 
 return FeedEntity::make()
     ->label("Payment on Invoice {$this->invoice->number}")
+    ->data('settles', $this->settles_invoice) // read by the headline
     ->body(KeyValue::make()->items([
         'Invoice' => KeyValue::verbatim("Invoice {$this->invoice->number}"),
         'Amount' => Number::currency($this->amount_cents / 100, 'CAD', 'en_CA'),
@@ -67,16 +68,15 @@ return FeedEntity::make()
 
 ```php memo="routes/feed.php"
 use App\Models\Invoice;
+use Storyfeed\ActivityContext;
 use Storyfeed\Facades\Story;
 
-Story::for(Invoice::class)->group(function () {
-    Story::verb('pay')
-        ->headline(':actor marked :object as paid')
-        ->featuringResult()->icon('circle-dollar-sign')->intent('success')->rail('actor');
-    Story::verb('pay_part')
-        ->headline(':actor recorded a :amount payment on :object')
-        ->featuringResult()->icon('circle-dollar-sign')->intent('info')->rail('actor');
-});
+// One action, one verb: the payment decides the wording.
+Story::for(Invoice::class)->verb('pay')
+    ->headline(fn (ActivityContext $activity) => $activity->result()?->data('settles')
+        ? ':actor marked :object as paid'
+        : ':actor recorded a :amount payment on :object')
+    ->featuringResult()->icon('circle-dollar-sign')->intent('success')->rail('actor');
 ```
 
 ```php memo="app/Events/PaymentReceived.php" at="toFeedActivity()"
@@ -85,14 +85,11 @@ use Storyfeed\Facades\Storyfeed;
 
 $payment = $this->payment;
 
-$activity = Storyfeed::activity()
+return Storyfeed::activity()
     ->by($payment->recordedBy ?? 'Trowel') // a person keyed it in, or the app took it
-    ->action($payment->settles_invoice ? 'pay' : 'pay_part', $payment->invoice)
-    ->resulting($payment);
-
-return $payment->settles_invoice
-    ? $activity
-    : $activity->bind('amount', Number::currency($payment->amount_cents / 100, 'CAD', 'en_CA'));
+    ->action('pay', $payment->invoice)
+    ->resulting($payment)
+    ->bind('amount', Number::currency($payment->amount_cents / 100, 'CAD', 'en_CA'));
 ```
 
 | Before | After |
@@ -127,7 +124,7 @@ return FeedEntity::make()
 use App\Models\Guest;
 use Storyfeed\Facades\Story;
 
-Story::for(Guest::class)->verb('expect_guest')
+Story::for(Guest::class)->verb('expect')
     ->headline(':actor added :object as a guest[ of :target]')
     ->icon('user-plus')->intent('info')->rail('activity');
 ```
@@ -135,7 +132,7 @@ Story::for(Guest::class)->verb('expect_guest')
 ```php memo="app/Events/GuestExpected.php" at="toFeedActivity()"
 use Storyfeed\Facades\Storyfeed;
 
-$activity = Storyfeed::activity()->by($this->recordedBy)->action('expect_guest', $this->guest);
+$activity = Storyfeed::activity()->by($this->recordedBy)->action('expect', $this->guest);
 
 // The host is the target only when someone else entered the guest.
 return $this->recordedBy->is($this->guest->host) ? $activity : $activity->for($this->guest->host);
@@ -166,7 +163,7 @@ Storyfeed::activity()
     ->by($desk->hostOnDuty)        // the person who handed it over
     ->generator($desk)             // labelled "the front desk"
     ->at($desk->location)          // the desk's own feed scopes on this
-    ->action('log_mail', $parcel)  // labelled "a parcel"
+    ->action('log', $parcel)       // labelled "a parcel"
     ->for($parcel->member)
     ->publish();
 ```
@@ -180,22 +177,17 @@ Storyfeed::activity()
 
 One bulk action recorded in a loop, a type with no noun and labels that are
 schedules read as "created items" over tiles that say "Every day". Record one
-action on many records as one [composite](/shaping/composites), with a noun and
-its own headlines:
+action on many records as one [composite](/shaping/composites). The verb stays
+`create`, and the type's own headline and noun word the group:
 
 ```php memo="routes/feed.php"
 use App\Models\OpeningHours;
 use Storyfeed\Facades\Story;
-use Storyfeed\Grouping\GroupBuilder;
 
 Story::for(OpeningHours::class)->fallback()->noun('opening hours|opening hours');
-Story::for(OpeningHours::class)->verb('set_hours')
-    ->headline(':actor set :object')
+Story::for(OpeningHours::class)->verb('create')
+    ->headline(':actor set :object[ at :target]') // many read "set opening hours"
     ->icon('clock')->intent('info')->rail('activity');
-Story::verb('set_hours')->grouped(fn (GroupBuilder $group) => $group->composite(
-    ':actor set opening hours for :count rooms[ at :target]', // the group
-    ':actor set opening hours[ at :target]',                  // the activity itself
-));
 ```
 
 ```php memo="app/Http/Controllers/OpeningHoursController.php" at="store()"
@@ -204,7 +196,7 @@ use Storyfeed\Facades\Storyfeed;
 // Before: one publish() per room, in a loop.
 Storyfeed::activity()
     ->by($request->user())
-    ->action('set_hours')
+    ->action('create')
     ->objects($rooms->map->openingHours) // each labelled "East Room opening hours"
     ->to($location)
     ->publish();
@@ -212,7 +204,27 @@ Storyfeed::activity()
 
 | Before | After |
 |---|---|
-| Kate M. created items | Kate M. set opening hours for 43 rooms at 18 Elm Row |
+| Kate M. created items | Kate M. set opening hours at 18 Elm Row (43 members) |
+
+<a id="verbs"></a>
+
+## Verbs
+
+A verb is one word: the action alone, in base form. The object says what it
+happened to, and the headline, declared per type and verb, says it in words.
+See [Choosing a Verb](/cookbook/choosing-a-verb).
+
+| Instead of | Record | Object |
+|---|---|---|
+| `log_mail`, `collect_mail` | `log`, `collect` | the parcel |
+| `expect_guest`, `check_in`, `check_out` | `expect`, `arrive`, `leave` | the guest, the visit |
+| `send_reminder`, `issue_invoice` | `remind`, `issue` | the event, the invoice |
+| `add_comment`, `internal_note` | `create` | the comment or note |
+| `pay_part` | `pay`, with a headline closure that reads the payment | the invoice |
+| `change_status` | `update`, with the new stage as `result` | the job |
+
+Who may read an activity is never part of its verb. A note marked internal is
+`create` on that note, [filtered by each audience's feed](#records-private-to-one-audience).
 
 <a id="headlines"></a>
 
@@ -304,7 +316,7 @@ A mechanism is never an actor: no `Scheduler`, `Website`, `Door` or
 |---|---|---|---|
 | arrived on its own, settles the invoice | the app | `pay` | Trowel marked Invoice INV-0042 as paid |
 | a person entered it, settles the invoice | that person | `pay` | Nadia K. marked Invoice INV-0042 as paid |
-| a part payment | whoever acted | `pay_part` | Nadia K. recorded a $1,000.00 payment on Invoice INV-0042 |
+| a part payment | whoever acted | `pay` | Nadia K. recorded a $1,000.00 payment on Invoice INV-0042 |
 
 <a id="bodies"></a>
 
@@ -341,7 +353,7 @@ is no body: the verb calls `withoutFeature()`.
 
 | Situation | Record | Declare |
 |---|---|---|
-| one action on many records: a bulk create, an import, photos, vaccines in one visit | one activity with `objects($records)` | `composite(':actor added :count photos to :target', ':actor added photos to :target')` |
+| one action on many records: a bulk create, an import, photos, vaccines in one visit | one activity with `objects($records)` | nothing more: the type's headline and noun word it. [Composite headlines](/shaping/composites#headlines-for-a-composite) are keyed by verb alone, so declare them only for a verb no other type uses |
 | separate actions that repeat | one activity each | a [group headline](/shaping/aggregation#defining-group-headlines) per axis: `repeat()`, `actors()`, `object()` |
 
 - Every object type has a `noun()`, so no feed reads "items".
@@ -362,7 +374,11 @@ read, and list its verbs:
 
 namespace App\Feeds;
 
+use App\Models\Guest;
+use App\Models\Invoice;
+use App\Models\MailItem;
 use App\Models\Member;
+use App\Models\Visit;
 use Storyfeed\Feed;
 use Storyfeed\FeedBuilder;
 
@@ -372,8 +388,9 @@ class MemberFeed extends Feed
 
     public function define(FeedBuilder $feed): void
     {
-        $feed->only(['check_in', 'check_out', 'log_mail', 'collect_mail', 'expect_guest', 'pay', 'pay_part'])
-            ->except(['internal_note', 'sync_invoice', 'adjust_allowance'])
+        $feed->only(['arrive', 'leave', 'log', 'collect', 'expect', 'pay'])
+            ->except(['sync', 'adjust'])
+            ->objectType([Visit::class, MailItem::class, Guest::class, Invoice::class])
             ->log();
     }
 
@@ -390,6 +407,8 @@ class MemberFeed extends Feed
 namespace App\Feeds;
 
 use App\Models\Location;
+use App\Models\MailItem;
+use App\Models\Visit;
 use Storyfeed\Feed;
 use Storyfeed\FeedBuilder;
 
@@ -399,7 +418,9 @@ class FrontDeskFeed extends Feed
 
     public function define(FeedBuilder $feed): void
     {
-        $feed->only(['check_in', 'check_out', 'log_mail', 'collect_mail'])->live();
+        $feed->only(['arrive', 'leave', 'log', 'collect'])
+            ->objectType([Visit::class, MailItem::class])
+            ->live();
     }
 
     protected function scope(FeedBuilder $feed): void
@@ -414,10 +435,48 @@ class FrontDeskFeed extends Feed
 |---|---|
 | Every feed for anyone but full-access staff uses `only()`. Full-access staff feeds declare `unrestricted()`. | A verb nobody listed stays off, so a new verb never leaks. |
 | Every restricted feed names each verb in `only()` or `except()`. | `storyfeed:doctor` reports `feeds.unclassified` for a verb no restricted feed names. |
+| Every restricted feed lists its object types with `objectType()`. | One-word verbs are shared across types: `cancel` covers a booking and a membership. |
 | A person's own feed is `involvingDirectly()`, never `involving()` alone. | `involving()` also matches every activity whose recorded parents reach them. |
 | The reader fills a role on every row they may read. | `involvingDirectly()` matches roles only; record a customer who didn't act as `context`. |
 | A value one audience may not read is in no label, `data()` or binding of a verb another audience's feed lists. | Labels read the same on every feed; core filters activities, never fields. |
-| Something that can be shared or private is two verbs: `comment` and `internal_comment`. | A per-row hidden flag is forgotten once, silently. |
 | A shared device reads with its own permissions, at its own location. | It never borrows the account that paired it. |
 
 Read a feed class with `make()`: `MemberFeed::make($member)->cursorPaginate(20)`.
+
+<a id="records-private-to-one-audience"></a>
+
+### Records Private to One Audience
+
+A note that can be marked internal is one model with a flag, recorded as one
+fact: `create` on the note. Each audience's feed leaves out the notes it may not
+read, using the model's own scope:
+
+```php memo="app/Providers/AppServiceProvider.php" at="boot()"
+use App\Models\Estimate;
+use App\Models\Invoice;
+use App\Models\Note;
+use Storyfeed\Facades\Storyfeed;
+use Storyfeed\FeedBuilder;
+use Storyfeed\Models\Builders\ActivityBuilder;
+
+Storyfeed::feeds([
+    'customer' => fn (FeedBuilder $feed) => $feed
+        ->only(['create', 'deliver', 'accept', 'pay'])
+        ->objectType([Note::class, Estimate::class, Invoice::class])
+        ->query(fn (ActivityBuilder $query) => $query
+            // whereNot(whereHasMorph()): whereDoesntHaveMorph() would also drop every row that isn't a note.
+            ->whereNot(fn ($q) => $q->whereHasMorph('object', [Note::class], fn ($note) => $note->internal()))
+            ->whereNot(fn ($q) => $q->whereHasMorph('target', [Note::class], fn ($note) => $note->internal()))),
+]);
+```
+
+| Rule | Why |
+|---|---|
+| The flag lives on the model, never in the activity's `data()`. | The feed reads it when it is read, so a note marked internal later leaves the customer feed too. |
+| Filter every role the record can fill. | A reply to an internal note carries that note as its `target`. |
+| Test the payload: publish a shared and an internal note, and assert only the first is in the customer feed. | `storyfeed:doctor` and `FeedAudience` cannot read a `query()` callback. |
+
+Once a filtered note is deleted, its rows point at a
+[tombstone](/maintenance/deleted-models) and the scope no longer matches them,
+so the feed shows the row without the note's label or text.
+
