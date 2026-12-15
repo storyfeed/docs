@@ -267,8 +267,8 @@ method cannot add verbs excluded by its definition:
 ```php memo="A controller, or wherever the feed is read"
 use Storyfeed\Facades\Storyfeed;
 
-// reads only 'place': 'note' is not in the declared list
-Storyfeed::feed('kitchen')->only(['place', 'note'])->get();
+// reads only 'place': 'reprice' is not in the declared list
+Storyfeed::feed('kitchen')->only(['place', 'reprice'])->get();
 ```
 
 See [Filtering by Verb](/retrieving/retrieving-feeds#filtering-by-verb) for the `only` and

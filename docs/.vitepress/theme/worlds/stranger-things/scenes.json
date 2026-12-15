@@ -26013,14 +26013,14 @@
       {
         "kind": "activity",
         "id": "filter-note",
-        "verb": "note",
+        "verb": "create",
         "published_at": "1985-07-04T16:45:00.000000Z",
         "starts_at": null,
         "ends_at": null,
-        "headline_template": ":actor noted :object at :target",
+        "headline_template": ":actor created :object",
         "headline": null,
         "bindings": null,
-        "glyph": "sticky-note",
+        "glyph": "git-merge",
         "glyph_intent": null,
         "rail": null,
         "actor": {

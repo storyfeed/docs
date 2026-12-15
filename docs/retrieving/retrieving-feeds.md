@@ -216,12 +216,12 @@ This matches `ready`, `reprice` and `confirm` in the sample:
 ```php memo="A controller, or wherever the feed is retrieved"
 use Storyfeed\Facades\Storyfeed;
 
-Storyfeed::feed()->except(['note'])->get();
+Storyfeed::feed()->except(['create'])->get();
 ```
 
-The note is omitted; the other activities remain:
+The new note is omitted; the other activities remain:
 
-<FeedExample :items="liveOf(filterRows.filter(row => row.verb !== 'note'))" />
+<FeedExample :items="liveOf(filterRows.filter(row => row.verb !== 'create'))" />
 
 | Input | Behaviour |
 |---|---|
@@ -245,14 +245,16 @@ use Storyfeed\Models\Builders\ActivityBuilder;
 
 Route::get('/shops/{shop}/feed', function (Shop $shop) {
     return $shop->storyfeed()
-        ->query(fn (ActivityBuilder $query) => $query->whereNot('verb', 'note'))
+        // 'note' is the Note model's morph alias.
+        ->query(fn (ActivityBuilder $query) => $query->whereNot('object_type', 'note'))
         ->get();
 });
 ```
 
-For the sample shop, this excludes notes while retaining its other activities:
+For the sample shop, this excludes every activity on a note while retaining its
+other activities:
 
-<FeedExample :items="liveOf(shopRows.filter(row => row.verb !== 'note'))" />
+<FeedExample :items="liveOf(shopRows.filter(row => row.object?.type !== 'note'))" />
 
 To limit that route to activities published since 5 pm, replace its return
 expression with:

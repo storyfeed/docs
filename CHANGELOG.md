@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Retrieving Feeds and Named Feeds use one-word verbs: the sample note is `create`, `except()` drops it by that verb, the `query()` example leaves out activities on notes by their type, and the narrowed kitchen feed asks for `reprice` instead of `note`. The world's payloads are regenerated through core (storyfeed/storyfeed#312).
+
 - Activity Content records its order note with `create`, like every new record, and declares the note's headline for its type with `Story::for(Note::class)->verb('create')`, in place of the `post` verb. The world's payloads are regenerated through core (storyfeed/storyfeed#312).
 
 - Composing Feed Entries now uses one-word verbs (`log`, `expect`, `pay`, `create` for every new record), adds a Verbs section, lists object types with `objectType()` in every restricted feed, and shows how to keep records marked private (an internal note) off an audience's feed with a `query()` filter instead of a second verb (storyfeed/storyfeed#312).
