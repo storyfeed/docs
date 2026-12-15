@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Document `hide()`, which leaves records private to one audience (a note marked internal) out of a named feed using the model's own scope. Named Feeds gains a Hiding Private Records section, the testing page lists `FeedAudience::assertHides()`, and Composing Feed Entries uses `hide()` in place of the `query()` filter, which failed on PostgreSQL (storyfeed/storyfeed#312).
+
 - Every verb the docs teach is one word. The world's check-ins are `arrive`, with payloads regenerated through core. Activity Scopes records `pay` from a `pay()` method in place of `confirm_payment`. Story Classes binds `reopen` in place of `re-open`, and says to name verb methods with one word. A world test now fails on any multi-word verb in a pack or passed to a verb API on a page (storyfeed/storyfeed#312).
 
 - Retrieving Feeds and Named Feeds use one-word verbs: the sample note is `create`, `except()` drops it by that verb, the `query()` example leaves out activities on notes by their type, and the narrowed kitchen feed asks for `reprice` instead of `note`. The world's payloads are regenerated through core (storyfeed/storyfeed#312).

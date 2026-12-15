@@ -257,6 +257,30 @@ The doctor reports verbs that no restricted feed includes or excludes;
 `->unrestricted()` declares a feed that shows every verb. See
 [Feed Coverage](/reference/doctor-checks#feed-coverage).
 
+## Hiding Private Records
+
+A record can belong to one audience: a note marked internal, a file marked
+staff-only. Keep it one model with a flag, and leave it out of the feeds that may
+not read it with the `hide` method and the model's own scope:
+
+```php memo="app/Providers/AppServiceProvider.php" at="boot()"
+use App\Models\Note;
+use Storyfeed\Facades\Storyfeed;
+use Storyfeed\FeedBuilder;
+
+Storyfeed::feeds([
+    'customer' => fn (FeedBuilder $feed) => $feed
+        ->only(['create', 'accept', 'pay'])
+        ->hide(Note::class, fn ($note) => $note->internal()),
+]);
+```
+
+The `hide` method leaves out every activity that names a matching note, in any
+role. It reads the flag when the feed is read, so a note marked internal later
+leaves the feed. It also leaves out activities naming a deleted note, whose
+flag can no longer be checked. Group counts shrink to match. The method accepts a
+model class, an instance or a morph alias. Calling it again hides more.
+
 <a id="filtering-verbs"></a>
 
 ## Narrowing a Named Feed

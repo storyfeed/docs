@@ -51,3 +51,12 @@ test('adoption notes: listener order, deletions without SerializesModels, owner 
   assert.match(events, /registered on the `PublishesToFeed` interface/)
   assert.match(section, /role that owns the Storyfeed tables[\s\S]*must be owner of table/)
 })
+
+test('private records are left out with hide(), never a hand-written whereHasMorph() filter', () => {
+  const read = (p) => readFileSync(new URL(`../docs/${p}`, import.meta.url), 'utf8')
+  const cookbook = read('cookbook/composing-feed-entries.md')
+  assert.match(cookbook, /->hide\(Note::class, fn \(\$note\) => \$note->internal\(\)\)/)
+  assert.doesNotMatch(cookbook, /whereHasMorph/)
+  assert.match(read('retrieving/named-feeds.md'), /## Hiding Private Records[\s\S]*?->hide\(Note::class/)
+  assert.match(read('maintenance/testing.md'), /FeedAudience::assertHides\('kitchen', Note::class\)/)
+})
