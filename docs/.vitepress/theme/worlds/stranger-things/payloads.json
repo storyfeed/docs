@@ -12127,14 +12127,14 @@
   "a-note": {
     "kind": "activity",
     "id": "a-note",
-    "verb": "post",
+    "verb": "create",
     "published_at": "1985-07-02T12:04:00.000000Z",
     "starts_at": null,
     "ends_at": null,
-    "headline_template": ":actor sent a note about :target",
+    "headline_template": ":actor created :object",
     "headline": null,
     "bindings": null,
-    "glyph": "message-circle",
+    "glyph": "git-merge",
     "glyph_intent": null,
     "rail": null,
     "actor": {

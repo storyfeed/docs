@@ -295,7 +295,6 @@ const VERBS: Record<string, VerbWording> = {
   // The billing app records both orders and invoices.
   pay:      { glyph: 'receipt', headline: ':actor marked :object paid', repeat: ':actor processed :count payments', object: ':actor marked :object paid :count times' },
   note:     { glyph: 'message-circle', headline: ':actor sent a note about :object' },
-  post:     { glyph: 'message-circle', headline: ':actor sent a note about :target' },
   ready:    { glyph: 'utensils', headline: ':actor marked :object ready' },
   publish:  { glyph: 'ice-cream-cone', headline: ':actor put :object on the menu', repeat: ':actor put :count items on the menu' },
   serve:    { glyph: 'ice-cream-cone', headline: ':actor served :object', repeat: ':actor served :count orders' },
@@ -639,7 +638,8 @@ ROWS.push(
   row('a-order-3', '1985-07-02 12:02', 'place', scout, order(1041), v.scoops, 'splice', demo),
   // splice: the staff member handles the same order, through the shop app.
   row('a-confirm', '1985-07-02 12:03', 'confirm', scooper, order(1035), v.scoops, 'splice', demo),
-  row('a-note', '1985-07-02 12:04', 'post', scout, note('201', APP_CONTENT.note), order(1035), 'splice', demo),
+  row('a-note', '1985-07-02 12:04', 'create', scout, note('201', APP_CONTENT.note), order(1035), 'splice',
+    { ...demo, headline: ':actor added a note to :target' }),
   row('a-ready', '1985-07-02 12:06', 'ready', scooper, order(1035), v.scoops, 'splice', demo),
   row('a-paid', '1985-07-02 12:07', 'pay', stripe, order(1035), null, 'splice', demo),
   row('a-complete', '1985-07-02 12:08', 'complete', scooper, order(1035), v.scoops, 'splice',

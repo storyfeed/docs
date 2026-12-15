@@ -332,7 +332,9 @@ for (const [name, pack] of Object.entries(PACKS)) {
     assert.equal(notice.subject.href, content.notice.object.link.href)
     assert.ok(content.notice.object.link.href)
     assert.ok(linkedNotice.subject.href && linkedNotice.subject.href !== content.linkedNotice.object.link.href)
-    assert.equal(content.note.verb, 'post')
+    // A new note is `create`, like every new record; its headline is the note type's own.
+    assert.equal(content.note.verb, 'create')
+    assert.equal(content.note.headline_template, ':actor added a note to :target')
     assert.equal(content.note.object.type, 'note')
     assert.ok(same(content.note.target, scene.order.object))
     assert.ok(same(content.note.actor, role.customer))

@@ -327,7 +327,18 @@ attribution:
 
 <FeedExample :items="[quotedNote]" />
 
-Record the note as the activity's object and the order as its target:
+Record the note as the activity's object and the order as its target. A new
+note is `create`, like every new record, and its headline is declared for the
+note type:
+
+```php memo="routes/feed.php"
+use App\Models\Note;
+use Storyfeed\Facades\Story;
+
+Story::for(Note::class)->verb('create')
+    ->headline(':actor added a note to :target');
+```
+
 
 ::: code-group
 ```php [Fluent Syntax] memo="app/Http/Controllers/OrderNoteController.php"
@@ -350,7 +361,7 @@ class OrderNoteController extends Controller
 
         Storyfeed::activity()
             ->by($request->user())
-            ->action('post', $note)
+            ->action('create', $note)
             ->to($order)
             ->publish();
 
@@ -378,7 +389,7 @@ class OrderNoteController extends Controller
         );
 
         Storyfeed::record(
-            verb: 'post',
+            verb: 'create',
             object: $note,
             actor: $request->user(),
             target: $order,

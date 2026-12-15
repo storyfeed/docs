@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Activity Content records its order note with `create`, like every new record, and declares the note's headline for its type with `Story::for(Note::class)->verb('create')`, in place of the `post` verb. The world's payloads are regenerated through core (storyfeed/storyfeed#312).
+
 - Composing Feed Entries now uses one-word verbs (`log`, `expect`, `pay`, `create` for every new record), adds a Verbs section, lists object types with `objectType()` in every restricted feed, and shows how to keep records marked private (an internal note) off an audience's feed with a `query()` filter instead of a second verb (storyfeed/storyfeed#312).
 
 - Add the Composing Feed Entries cookbook page: an 11-step procedure for adding a new kind of entry, four common mistakes with before-and-after code, and the rules for headlines, labels, roles, actors, payments, bodies, groups and audience feeds. Composing a Coherent Activity points to it (storyfeed/storyfeed#310).
