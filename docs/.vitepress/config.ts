@@ -357,6 +357,7 @@ export default defineConfig({
         // Application recipes, in the order a reader meets the problem.
         text: 'Cookbook',
         items: [
+          { text: 'Composing Feed Entries', link: '/cookbook/composing-feed-entries' },
           { text: 'Composing a Coherent Activity', link: '/cookbook/composing-a-coherent-activity' },
           { text: 'Recording Value Changes', link: '/cookbook/recording-value-changes' },
           { text: 'Choosing a Verb', link: '/cookbook/choosing-a-verb' },

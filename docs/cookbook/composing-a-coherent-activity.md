@@ -12,6 +12,9 @@ Before recording a new kind of activity, list its fields and check that they
 describe what happened. The headline states the minimal fact, no less and no
 more; evidence and detail belong in the body.
 
+For the full procedure and the rules for labels, actors, bodies, groups and
+audiences, see [Composing Feed Entries](/cookbook/composing-feed-entries).
+
 <a id="composing-an-activity"></a>
 
 ## Naming the Object
